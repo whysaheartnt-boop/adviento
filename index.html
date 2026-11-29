@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de Adviento 2026</title>
+<style>
+:root{--noche:#0c1430;--noche2:#1d1b4d;--oro:#f2c56b;--crema:#fff4dc;--tinta:#2a2130}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--crema);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(ellipse at 50% 0,var(--noche2),var(--noche) 70%) fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:28px 16px 56px}
+header{text-align:center;margin-bottom:26px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(2rem,7vw,3.4rem);margin:0 0 6px;color:var(--oro);text-shadow:0 2px 20px rgba(242,197,107,.35)}
+header p{margin:4px 0;opacity:.85}
+.fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#proxima,.btn{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(242,197,107,.35);color:inherit;font:inherit;font-variant-numeric:tabular-nums}
+.btn{cursor:pointer}.btn:hover{background:rgba(255,255,255,.16)}
+:focus-visible{outline:3px solid var(--oro);outline-offset:3px}
+
+/* Cuadrícula y puertas */
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;perspective:1200px}
+.celda{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.celda.abierta{z-index:2}
+.interior{position:absolute;inset:0;border-radius:10px;display:grid;place-items:center;font-size:1.8rem;color:#7a4a08;background:radial-gradient(circle at 50% 60%,#ffeab0,#e8a83a 60%,#8f5510);box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.hoja{position:absolute;inset:0;border-radius:10px;transform-origin:left center;transition:transform .8s cubic-bezier(.4,.1,.2,1),filter .4s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));border:2px solid rgba(255,255,255,.2);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.hoja::before{content:"";position:absolute;inset:8px;border:1px solid rgba(255,255,255,.22);border-radius:6px}
+.hoja::after{content:"";position:absolute;right:9px;top:52%;width:8px;height:8px;border-radius:50%;background:var(--oro);box-shadow:0 0 4px rgba(0,0,0,.5)}
+.num{font-family:Georgia,serif;font-size:2rem;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.candado,.hoy-tag{display:none;font-style:normal;font-size:.95rem}
+.hoy-tag{position:absolute;top:10px;font-size:.72rem;padding:1px 8px;border-radius:99px;background:var(--oro);color:var(--tinta);font-weight:600}
+.bloq .hoja{filter:saturate(.3) brightness(.7)}
+.bloq .candado{display:block}
+.hoy .hoy-tag{display:block}
+.hoy .hoja{animation:brillo 2.2s ease-in-out infinite}
+.abierta .hoja{transform:rotateY(-108deg)}
+@media (hover:hover){.celda:not(.bloq):not(.abierta):hover .hoja{transform:rotateY(-18deg)}}
+.tiembla{animation:tiembla .5s}
+@keyframes tiembla{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+@keyframes brillo{0%,100%{box-shadow:0 0 12px rgba(242,197,107,.5)}50%{box-shadow:0 0 0 5px rgba(242,197,107,.2),0 0 32px rgba(242,197,107,.95)}}
+
+/* Aviso de puerta bloqueada */
+#aviso{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:20;max-width:92vw;text-align:center;padding:12px 18px;border-radius:14px;background:#2a2130;border:1px solid var(--oro);box-shadow:0 8px 30px rgba(0,0,0,.5);transition:.3s;font-variant-numeric:tabular-nums}
+#aviso.on{opacity:1;transform:translate(-50%,0)}
+
+/* Modal */
+#modal{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:rgba(5,8,25,.72);backdrop-filter:blur(6px)}
+#modal.on{display:grid;animation:fade .3s}
+.tarjeta{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:linear-gradient(160deg,#fffaf0,#f2e4c4);color:var(--tinta);border-radius:18px;padding:28px 22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:sube .55s cubic-bezier(.2,1.2,.3,1)}
+#mDia{margin:0;color:#9a6a12;font-size:.9rem}
+#mTitulo{font-family:Georgia,serif;font-weight:400;font-size:1.8rem;margin:2px 36px 14px 0}
+#mMedia img,#mMedia video{display:block;max-width:100%;max-height:55vh;margin:0 auto 14px;border-radius:12px}
+#mMedia audio{width:100%;margin-bottom:14px}
+#mMensaje{white-space:pre-line;line-height:1.65;margin:0;font-family:Georgia,serif;font-size:1.05rem}
+.falta{background:#fde8e8;color:#7a1f1f;padding:10px;border-radius:8px;font-size:.9rem}
+#cerrar{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(42,33,48,.1);color:var(--tinta);font-size:1.1rem;cursor:pointer}
+#cerrar:hover{background:rgba(42,33,48,.2)}
+@keyframes fade{from{opacity:0}}
+@keyframes sube{from{opacity:0;transform:translateY(40px) scale(.85) rotateX(20deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<main>
+  <header>
+    <h1>Calendario de Adviento 2026</h1>
+    <p>Una puerta nueva se abre cada día a la medianoche.</p>
+    <div class="fila">
+      <span id="proxima"></span>
+      <button class="btn" id="btnNieve" type="button">❄ Nieve: sí</button>
+    </div>
+  </header>
+  <div id="grid"></div>
+</main>
+<div id="aviso"></div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+  <div class="tarjeta">
+    <button id="cerrar" type="button" aria-label="Cerrar">✕</button>
+    <p id="mDia"></p>
+    <h2 id="mTitulo"></h2>
+    <div id="mMedia"></div>
+    <p id="mMensaje"></p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN
+   ============================================================ */
+const MODO_PRUEBA = false;            // true = abre todas las puertas para probar; false = respeta las fechas
+const ANIO = 2026;                    // año del calendario (diciembre)
+const ZONA_HORARIA = "America/Santiago"; // "" = usar la hora local del dispositivo
+
+/* ============================================================
+   CONTENIDO DE LOS 31 DÍAS  (edita solo esta lista)
+   - dia:       número de la puerta (1 a 31)
+   - titulo:    título del modal
+   - mensaje:   texto; usa \n para saltos de línea (o comillas invertidas ` ` para varias líneas)
+   - tipoMedia: "imagen" (.jpg .png .gif) | "video" (.mp4) | "audio" (.mp3 .ogg) | "ninguno"
+   - rutaMedia: archivo dentro de la carpeta media/, ej. "media/dia1.jpg" ("" si no hay)
+   ============================================================ */
+const diasContenido = [
+  { dia: 1,  titulo: "Empieza la cuenta regresiva", mensaje: "Primer mensaje con foto.\nPuedes escribir en varias líneas.", tipoMedia: "imagen", rutaMedia: "media/dia1.jpg" },
+  { dia: 2,  titulo: "Un video para ti", mensaje: "Mensaje junto a un video.", tipoMedia: "video", rutaMedia: "media/dia2.mp4" },
+  { dia: 3,  titulo: "Algo para escuchar", mensaje: "Dale play al audio.", tipoMedia: "audio", rutaMedia: "media/dia3.mp3" },
+  { dia: 4,  titulo: "Solo texto", mensaje: "Este día lleva únicamente un mensaje.\n\nCon un párrafo aparte.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 5,  titulo: "Día 5", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 6,  titulo: "Día 6", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 7,  titulo: "Día 7", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 8,  titulo: "Día 8", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 9,  titulo: "Día 9", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 10, titulo: "Día 10", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 11, titulo: "Día 11", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 12, titulo: "Día 12", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 13, titulo: "Día 13", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 14, titulo: "Día 14", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 15, titulo: "Día 15", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 16, titulo: "Día 16", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 17, titulo: "Día 17", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 18, titulo: "Día 18", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 19, titulo: "Día 19", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 20, titulo: "Día 20", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 21, titulo: "Día 21", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 22, titulo: "Día 22", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 23, titulo: "Día 23", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 24, titulo: "Nochebuena", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 25, titulo: "¡Feliz Navidad!", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 26, titulo: "Día 26", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 27, titulo: "Día 27", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 28, titulo: "Día 28", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 29, titulo: "Día 29", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 30, titulo: "Día 30", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" },
+  { dia: 31, titulo: "Fin de año", mensaje: "Escribe aquí tu mensaje.", tipoMedia: "ninguno", rutaMedia: "" }
+];
+
+/* ============================================================
+   LÓGICA (no necesitas tocar nada de aquí hacia abajo)
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const CLAVE = "adviento" + ANIO + "_abiertas";
+const COLORES = ["#a62639", "#1f5d46", "#2d4f9e", "#7a2e6e"];
+const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Hora actual "de pared" (año/mes/día/hora en la zona elegida), expresada en ms UTC para poder comparar */
+function ahora() {
+  const d = new Date();
+  if (!ZONA_HORARIA) return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+  const p = {};
+  new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_HORARIA, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" })
+    .formatToParts(d).forEach(x => p[x.type] = +x.value);
+  return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+}
+const apertura = n => Date.UTC(ANIO, 11, n);           // 00:00:00 del día n de diciembre
+const desbloqueada = n => MODO_PRUEBA || ahora() >= apertura(n);
+
+function fmt(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), p = v => String(v).padStart(2, "0");
+  return (d ? d + (d > 1 ? " días " : " día ") : "") + `${p(Math.floor(s % 86400 / 3600))}:${p(Math.floor(s % 3600 / 60))}:${p(s % 60)}`;
+}
+
+/* Puertas abiertas guardadas en el navegador */
+let abiertas = new Set();
+try { abiertas = new Set(JSON.parse(localStorage.getItem(CLAVE) || "[]")); } catch (e) {}
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...abiertas])); } catch (e) {} };
+
+/* Construir la cuadrícula */
+const grid = $("#grid");
+for (let n = 1; n <= 31; n++) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "celda"; b.dataset.n = n;
+  b.style.setProperty("--c", COLORES[(n - 1) % 4]);
+  b.innerHTML = `<div class="interior">★</div><div class="hoja"><em class="hoy-tag">Hoy</em><span class="num">${n}</span><i class="candado">🔒</i></div>`;
+  b.addEventListener("click", () => clic(n, b));
+  b.addEventListener("animationend", e => { if (e.animationName === "tiembla") b.classList.remove("tiembla"); });
+  grid.append(b);
+}
+
+function pintar() {
+  const t = ahora();
+  document.querySelectorAll(".celda").forEach(b => {
+    const n = +b.dataset.n, libre = desbloqueada(n);
+    b.classList.toggle("bloq", !libre);
+    b.classList.toggle("hoy", t >= apertura(n) && t < apertura(n + 1));
+    b.classList.toggle("abierta", libre && abiertas.has(n));
+    b.setAttribute("aria-disabled", !libre);
+    b.setAttribute("aria-label", libre ? `Puerta ${n}, disponible` : `Puerta ${n}, bloqueada`);
+  });
+}
+
+function cabecera() {
+  const el = $("#proxima");
+  if (MODO_PRUEBA) { el.textContent = "🧪 Modo prueba: todas las puertas están abiertas"; return; }
+  let n = 1; while (n <= 31 && desbloqueada(n)) n++;
+  el.textContent = n > 31 ? "🎄 Todas las puertas están abiertas" : `Próxima puerta (día ${n}) en ${fmt(apertura(n) - ahora())}`;
+}
+
+/* Aviso de puerta bloqueada */
+const aviso = $("#aviso"); let avisoN = null, avisoT;
+function mostrarAviso(n) {
+  avisoN = n; aviso.classList.add("on"); actualizarAviso();
+  clearTimeout(avisoT); avisoT = setTimeout(() => { avisoN = null; aviso.classList.remove("on"); }, 5000);
+}
+function actualizarAviso() {
+  if (avisoN) aviso.textContent = `🔒 La puerta ${avisoN} se abre a las 00:00 del ${avisoN} de diciembre. Faltan ${fmt(apertura(avisoN) - ahora())}`;
+}
+
+function clic(n, b) {
+  if (!desbloqueada(n)) {
+    b.classList.remove("tiembla"); void b.offsetWidth; b.classList.add("tiembla");
+    mostrarAviso(n); return;
+  }
+  const nueva = !abiertas.has(n);
+  abiertas.add(n); guardar(); b.classList.add("abierta");
+  setTimeout(() => abrirModal(n, b), nueva && !reducir ? 650 : 0);
+}
+
+/* Modal */
+const modal = $("#modal"); let origen = null;
+function abrirModal(n, b) {
+  const d = diasContenido.find(x => x.dia === n) || {}, r = d.rutaMedia, m = $("#mMedia");
+  $("#mDia").textContent = "Diciembre " + n;
+  $("#mTitulo").textContent = d.titulo || "Día " + n;
+  $("#mMensaje").textContent = d.mensaje || "";
+  m.replaceChildren();
+  if (r && d.tipoMedia !== "ninguno") {
+    const tipo = d.tipoMedia || (/\.(mp4|webm|mov)$/i.test(r) ? "video" : /\.(mp3|ogg|wav|m4a)$/i.test(r) ? "audio" : "imagen");
+    const el = document.createElement(tipo === "imagen" ? "img" : tipo);
+    if (tipo === "imagen") { el.alt = d.titulo || ""; }
+    else { el.controls = true; el.preload = "metadata"; if (tipo === "video") el.playsInline = true; }
+    el.onerror = () => { const p = document.createElement("p"); p.className = "falta"; p.textContent = "No se encontró el archivo: " + r; el.replaceWith(p); };
+    el.src = r; m.append(el);
+  }
+  origen = b; modal.classList.add("on"); document.body.style.overflow = "hidden"; $("#cerrar").focus();
+}
+function cerrar() {
+  modal.classList.remove("on"); $("#mMedia").replaceChildren(); document.body.style.overflow = "";
+  if (origen) origen.focus();
+}
+$("#cerrar").addEventListener("click", cerrar);
+modal.addEventListener("click", e => { if (e.target === modal) cerrar(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && modal.classList.contains("on")) cerrar(); });
+
+/* Nieve */
+const cv = $("#nieve"), cx = cv.getContext("2d"); let copos = [], nieveOn = !reducir;
+function ajustar() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  copos = Array.from({ length: Math.min(90, Math.round(innerWidth / 10)) }, () => ({ x: Math.random() * cv.width, y: Math.random() * cv.height, r: Math.random() * 2.2 + .6, v: Math.random() * .7 + .3, o: Math.random() * 6.28 }));
+}
+function nevar() {
+  if (!nieveOn) { cx.clearRect(0, 0, cv.width, cv.height); return; }
+  cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = "rgba(255,255,255,.8)";
+  for (const c of copos) {
+    c.y += c.v; c.o += .01; c.x += Math.sin(c.o) * .4;
+    if (c.y > cv.height) { c.y = -5; c.x = Math.random() * cv.width; }
+    cx.beginPath(); cx.arc(c.x, c.y, c.r, 0, 7); cx.fill();
+  }
+  requestAnimationFrame(nevar);
+}
+$("#btnNieve").addEventListener("click", e => {
+  nieveOn = !nieveOn; e.target.textContent = "❄ Nieve: " + (nieveOn ? "sí" : "no"); nevar();
+});
+$("#btnNieve").textContent = "❄ Nieve: " + (nieveOn ? "sí" : "no");
+addEventListener("resize", ajustar); ajustar(); nevar();
+
+/* Reloj: se actualiza cada segundo (desbloqueos a medianoche, cuentas regresivas) */
+function tick() { pintar(); cabecera(); actualizarAviso(); }
+setInterval(tick, 1000); tick();
+</script>
+</body>
+</html>
